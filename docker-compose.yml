@@ -1,0 +1,32 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: keycloak
+    command: "start-dev"
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keycloak_data:/opt/keycloak/data
+
+  dummy-app:
+    build: ./dummy-app
+    container_name: dummy-app
+    ports:
+      - "3000:3000"
+    depends_on:
+      - keycloak
+    environment:
+      PORT: "3000"
+      SESSION_SECRET: "dummy-secret"
+      KEYCLOAK_REALM: "demo"
+      KEYCLOAK_CLIENT_ID: "dummy-app"
+      KEYCLOAK_CLIENT_SECRET: "f9KGGgthAse6asgWy1148QONSEz3EnzE"
+      REDIRECT_URI: "http://localhost:3000/callback"
+      KEYCLOAK_INTERNAL_URL: "http://172.18.0.2:8080"
+      KEYCLOAK_PUBLIC_URL: "http://localhost:8080"
