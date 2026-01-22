@@ -1,0 +1,4 @@
+
+# Keycloak local data (H2/db logs)
+keycloak_data/
+transaction-logs/
